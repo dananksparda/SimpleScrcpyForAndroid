@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 public class FloatService extends Service {
     private static final String TAG = "FloatService";
@@ -120,6 +121,14 @@ public class FloatService extends Service {
                         break;
                     case 2:
                         scrcpyHost.keyEvent(187);
+                        break;
+                    case 3:
+                        // Remote screen on/off: the mirrored device's display
+                        // turns off while mirroring continues.
+                        boolean off = scrcpyHost.toggleDisplayPower();
+                        Toast.makeText(getApplicationContext(),
+                                off ? R.string.remote_screen_off : R.string.remote_screen_on,
+                                Toast.LENGTH_SHORT).show();
                         break;
                 }
             }
