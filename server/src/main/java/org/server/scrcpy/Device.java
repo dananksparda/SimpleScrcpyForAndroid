@@ -7,6 +7,7 @@ import android.view.IRotationWatcher;
 import android.view.InputEvent;
 
 import org.server.scrcpy.wrappers.ServiceManager;
+import org.server.scrcpy.wrappers.SurfaceControl;
 
 public final class Device {
 
@@ -110,6 +111,36 @@ public final class Device {
 
     public boolean isScreenOn() {
         return ServiceManager.getPowerManager().isScreenOn();
+    }
+
+    // Whether the physical display was turned off via setDisplayPower().
+    // The video capture keeps running while it is off.
+    private boolean remoteScreenOff;
+
+    public boolean isRemoteScreenOff() {
+        return remoteScreenOff;
+    }
+
+    /**
+     * Turn the physical display on or off while keeping the video capture
+     * running, so mirroring continues with a dark screen. Ported from
+     * Genymobile/scrcpy (Device.setDisplayPower), which uses
+     * SurfaceControl.setDisplayPowerMode on the built-in display.
+     *
+     * @return true if the display power mode was applied
+     */
+    public boolean setDisplayPower(boolean on) {
+        android.os.IBinder displayToken = SurfaceControl.getBuiltInDisplay();
+        if (displayToken == null) {
+            Ln.w("Could not get built-in display token");
+            return false;
+        }
+        int mode = on ? SurfaceControl.POWER_MODE_NORMAL : SurfaceControl.POWER_MODE_OFF;
+        boolean ok = SurfaceControl.setDisplayPowerMode(displayToken, mode);
+        if (ok) {
+            remoteScreenOff = !on;
+        }
+        return ok;
     }
 
     public void registerRotationWatcher(IRotationWatcher rotationWatcher) {
