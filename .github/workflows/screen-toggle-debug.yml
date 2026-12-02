@@ -1,0 +1,55 @@
+name: SimpleScrcpy debug build (screen toggle)
+
+# Debug build for the screen on/off toggle patch (port of the official
+# Genymobile/scrcpy setDisplayPower into this fork's server).
+# Runs on push to the screen-toggle branch, or manually.
+# Debug-signed, so it cannot install over the release build or over a
+# debug build from another machine (fresh debug keystore per run).
+
+on:
+  push:
+    branches: [screen-toggle]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: gradle
+
+    - name: Install libadb build dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends patch
+
+    - name: Setup Android NDK r26d (for libadb.so)
+      run: |
+        curl -L --retry 5 --retry-delay 3 -o "$RUNNER_TEMP/ndk.zip" \
+          "https://dl.google.com/android/repository/android-ndk-r26d-linux.zip"
+        unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
+        echo "ANDROID_NDK_HOME=$RUNNER_TEMP/android-ndk-r26d" >> "$GITHUB_ENV"
+        echo "ANDROID_NDK_ROOT=$RUNNER_TEMP/android-ndk-r26d" >> "$GITHUB_ENV"
+
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
+
+    - name: Build debug APK
+      run: ./gradlew assembleScrcpyDebug
+
+    - name: Upload debug APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: simple-scrcpy-screen-toggle-debug
+        path: app/build/outputs/apk/scrcpy/debug/*.apk
+        retention-days: 30
