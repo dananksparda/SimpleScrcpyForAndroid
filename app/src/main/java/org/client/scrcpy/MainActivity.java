@@ -581,7 +581,7 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
         audioForwardSwitch.setChecked(PreUtils.get(context, Constant.AUDIO_FORWARD, true));
         screenOffSwitch.setChecked(PreUtils.get(context, Constant.SCREEN_OFF_AFTER_CONNECT, false));
 
-        setSpinner(R.array.options_bitrate_keys, R.id.spinner_video_bitrate, Constant.PREFERENCE_SPINNER_BITRATE, 2);
+        setSpinner(R.array.options_bitrate_keys, R.id.spinner_video_bitrate, Constant.PREFERENCE_SPINNER_BITRATE, 0);
         setSpinner(R.array.options_codec_keys, R.id.spinner_video_codec, Constant.PREFERENCE_SPINNER_CODEC);
         setSpinner(R.array.options_fps_keys, R.id.spinner_video_fps, Constant.PREFERENCE_SPINNER_FPS);
         setSpinner(R.array.options_delay_keys, R.id.delay_control_spinner, Constant.PREFERENCE_SPINNER_DELAY);
@@ -726,11 +726,11 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
                 PreUtils.put(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 0);
             }
         });
-        int selection = PreUtils.get(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 3);
+        int selection = PreUtils.get(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 0);
         if (selection < spinner.getCount()) {
             spinner.setSelection(selection);
         } else {
-            spinner.setSelection(3);
+            spinner.setSelection(0);
         }
         updateResolutionPreview();
     }
