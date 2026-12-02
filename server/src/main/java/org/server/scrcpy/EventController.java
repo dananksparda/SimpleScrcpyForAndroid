@@ -1,5 +1,6 @@
 package org.server.scrcpy;
 
+import static org.server.scrcpy.model.CommandPacket.CmdType.SET_DISPLAY_POWER;
 import static org.server.scrcpy.model.CommandPacket.CmdType.VIDEO_NEW_KEY_FRAME;
 
 import android.media.MediaCodec;
@@ -146,6 +147,14 @@ public class EventController {
         switch (Objects.requireNonNull(CommandPacket.CmdType.getFlag(commandPacket.cmdType))) {
             case VIDEO_NEW_KEY_FRAME:
                 screenEncoder.asyncRequestKeyFrame();
+                break;
+            case SET_DISPLAY_POWER:
+                // data[0] != 0 means turn the display on; 0 means turn it off.
+                // The video capture keeps running, so mirroring continues
+                // with a dark screen. Ported from Genymobile/scrcpy
+                // (ControlMessage.TYPE_SET_DISPLAY_POWER).
+                boolean on = commandPacket.data != null && commandPacket.data.length > 0 && commandPacket.data[0] != 0;
+                device.setDisplayPower(on);
                 break;
         }
     }
