@@ -31,6 +31,13 @@ public final class Server {
                 // this is expected on close
                 Ln.d("Screen streaming stopped");
 
+            } finally {
+                // If the remote display was turned off (via the screen
+                // on/off toggle), turn it back on before the session ends,
+                // so the device is not left with a dark screen.
+                if (device.isRemoteScreenOff()) {
+                    device.setDisplayPower(true);
+                }
             }
         }
     }
