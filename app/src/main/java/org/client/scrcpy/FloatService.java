@@ -12,6 +12,8 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
 
+import org.client.scrcpy.utils.PreUtils;
+
 public class FloatService extends Service {
     private static final String TAG = "FloatService";
 
@@ -78,6 +80,12 @@ public class FloatService extends Service {
             public void onConnect(float w, float h) {
                 displayWindow.setRemote((int) w, (int) h);
                 displayWindow.hideHintTip();
+                // Turn the remote screen off right after connect, if enabled
+                // in the main menu ("Turn off screen after connect").
+                if (PreUtils.get(getApplicationContext(), Constant.SCREEN_OFF_AFTER_CONNECT, false)) {
+                    scrcpyHost.setDisplayPower(false);
+                    Toast.makeText(getApplicationContext(), R.string.remote_screen_off, Toast.LENGTH_SHORT).show();
+                }
             }
         });
         scrcpyHost.connect(getApplicationContext(), ip, width, height, bitrate, displayWindow.getDisplaySurface());
