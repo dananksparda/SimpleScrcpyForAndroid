@@ -130,6 +130,15 @@ public class DisplayWindow extends FrameLayout {
                 return false;
             }
         });
+        findViewById(R.id.action_screen_power).setOnTouchListener(new OnTouchListener() {
+            @Override
+            public boolean onTouch(View view, MotionEvent motionEvent) {
+                if (motionEvent.getActionMasked() == MotionEvent.ACTION_DOWN){
+                    actionCallback.onAction(3);
+                }
+                return false;
+            }
+        });
         container.setOnTouchListener(new OnTouchListener() {
             @Override
             public boolean onTouch(View view, MotionEvent motionEvent) {
