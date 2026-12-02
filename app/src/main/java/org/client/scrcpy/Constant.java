@@ -4,6 +4,7 @@ package org.client.scrcpy;
 public class Constant {
 
     public static final String AUDIO_FORWARD = "enable_audio_forward";
+    public static final String SCREEN_OFF_AFTER_CONNECT = "screen_off_after_connect";
     public static final String CONTROL_NAV = "control_nav";
     public static final String CONTROL_NO = "no_control";
     public static final String CONTROL_REMOTE_ADDR = "control_remote_addr";
