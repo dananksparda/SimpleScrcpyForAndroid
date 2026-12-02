@@ -579,7 +579,7 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
         aSwitch1.setChecked(PreUtils.get(context, Constant.CONTROL_NAV, false));
         audioForwardSwitch.setChecked(PreUtils.get(context, Constant.AUDIO_FORWARD, true));
 
-        setSpinner(R.array.options_bitrate_keys, R.id.spinner_video_bitrate, Constant.PREFERENCE_SPINNER_BITRATE);
+        setSpinner(R.array.options_bitrate_keys, R.id.spinner_video_bitrate, Constant.PREFERENCE_SPINNER_BITRATE, 2);
         setSpinner(R.array.options_codec_keys, R.id.spinner_video_codec, Constant.PREFERENCE_SPINNER_CODEC);
         setSpinner(R.array.options_fps_keys, R.id.spinner_video_fps, Constant.PREFERENCE_SPINNER_FPS);
         setSpinner(R.array.options_delay_keys, R.id.delay_control_spinner, Constant.PREFERENCE_SPINNER_DELAY);
@@ -681,6 +681,11 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
     }
 
     private void setSpinner(final int textArrayOptionResId, final int textViewResId, final String preferenceId) {
+        setSpinner(textArrayOptionResId, textViewResId, preferenceId, 0);
+    }
+
+    private void setSpinner(final int textArrayOptionResId, final int textViewResId, final String preferenceId,
+                            final int defaultSelection) {
 
         final Spinner spinner = findViewById(textViewResId);
         ArrayAdapter<CharSequence> arrayAdapter = ArrayAdapter.createFromResource(this, textArrayOptionResId, android.R.layout.simple_spinner_item);
@@ -697,11 +702,11 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
                 PreUtils.put(context, preferenceId, 0);
             }
         });
-        int selection = PreUtils.get(context, preferenceId, 0);
+        int selection = PreUtils.get(context, preferenceId, defaultSelection);
         if (selection < arrayAdapter.getCount()) {
             spinner.setSelection(selection);
         } else {
-            spinner.setSelection(0);
+            spinner.setSelection(defaultSelection);
         }
     }
 
@@ -719,11 +724,11 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
                 PreUtils.put(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 0);
             }
         });
-        int selection = PreUtils.get(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 0);
+        int selection = PreUtils.get(context, Constant.PREFERENCE_SPINNER_RESOLUTION, 3);
         if (selection < spinner.getCount()) {
             spinner.setSelection(selection);
         } else {
-            spinner.setSelection(0);
+            spinner.setSelection(3);
         }
         updateResolutionPreview();
     }
