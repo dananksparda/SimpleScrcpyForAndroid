@@ -454,6 +454,21 @@ public class Scrcpy extends Service {
         return false;
     }
 
+    /**
+     * Turn the remote (mirrored) device's display on or off while keeping
+     * the video stream running. The server handles this via
+     * Device.setDisplayPower (ported from Genymobile/scrcpy), so mirroring
+     * continues with a dark screen. Payload is a single byte: 1 = on, 0 = off.
+     */
+    public boolean sendDisplayPower(boolean on) throws IOException {
+        if (LetServceRunning.get() && socketOutputStream != null) {
+            byte[] data = new byte[]{(byte) (on ? 1 : 0)};
+            socketOutputStream.write(CommandPacket.toArray(MediaPacket.Type.COMMAND, CommandPacket.CmdType.SET_DISPLAY_POWER, data));
+            return true;
+        }
+        return false;
+    }
+
     private void loop(DataInputStream dataInputStream, DataOutputStream dataOutputStream, int delay) throws InterruptedException {
         VideoPacket.StreamSettings streamSettings = null;
         byte[] packetSize = new byte[4];
