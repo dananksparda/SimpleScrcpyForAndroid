@@ -561,6 +561,7 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
         Switch aSwitch0 = findViewById(R.id.switch0);
         Switch aSwitch1 = findViewById(R.id.switch1);
         Switch audioForwardSwitch = findViewById(R.id.switch_audio_enable);
+        Switch screenOffSwitch = findViewById(R.id.switch_screen_off);
         String historySpServerAdr = PreUtils.get(context, Constant.CONTROL_REMOTE_ADDR, "");
         if (TextUtils.isEmpty(historySpServerAdr)) {
             String[] historyList = getHistoryList();
@@ -578,6 +579,7 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
         aSwitch0.setChecked(PreUtils.get(context, Constant.CONTROL_NO, false));
         aSwitch1.setChecked(PreUtils.get(context, Constant.CONTROL_NAV, false));
         audioForwardSwitch.setChecked(PreUtils.get(context, Constant.AUDIO_FORWARD, true));
+        screenOffSwitch.setChecked(PreUtils.get(context, Constant.SCREEN_OFF_AFTER_CONNECT, false));
 
         setSpinner(R.array.options_bitrate_keys, R.id.spinner_video_bitrate, Constant.PREFERENCE_SPINNER_BITRATE, 2);
         setSpinner(R.array.options_codec_keys, R.id.spinner_video_codec, Constant.PREFERENCE_SPINNER_CODEC);
@@ -830,9 +832,11 @@ public class MainActivity extends Activity implements Scrcpy.ServiceCallbacks, S
         Switch a_Switch0 = findViewById(R.id.switch0);
         Switch a_Switch1 = findViewById(R.id.switch1);
         Switch audioEnableSwitch = findViewById(R.id.switch_audio_enable);
+        Switch screenOffAfterConnectSwitch = findViewById(R.id.switch_screen_off);
         PreUtils.put(context, Constant.CONTROL_NO, a_Switch0.isChecked());
         PreUtils.put(context, Constant.CONTROL_NAV, a_Switch1.isChecked());
         PreUtils.put(context, Constant.AUDIO_FORWARD, audioEnableSwitch.isChecked());
+        PreUtils.put(context, Constant.SCREEN_OFF_AFTER_CONNECT, screenOffAfterConnectSwitch.isChecked());
 
         String resolutionValue = getResources().getStringArray(R.array.options_resolution_values)[videoResolutionSpinner.getSelectedItemPosition()];
         autoResolutionEnabled = videoResolutionSpinner.getSelectedItemPosition() == Constant.RESOLUTION_AUTO_INDEX
