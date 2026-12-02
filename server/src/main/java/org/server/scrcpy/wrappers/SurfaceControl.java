@@ -9,6 +9,11 @@ import android.view.Surface;
 @SuppressLint("PrivateApi")
 public final class SurfaceControl {
 
+    // Display power modes, as in android.view.SurfaceControl (hidden API).
+    // Ported from Genymobile/scrcpy, which uses them for --turn-screen-off.
+    public static final int POWER_MODE_OFF = 0;
+    public static final int POWER_MODE_NORMAL = 2;
+
     private static final Class<?> CLASS;
 
     static {
@@ -73,6 +78,44 @@ public final class SurfaceControl {
             CLASS.getMethod("destroyDisplay", IBinder.class).invoke(null, displayToken);
         } catch (Exception e) {
             throw new AssertionError(e);
+        }
+    }
+
+    /**
+     * Token of the built-in (physical) display.
+     *
+     * The hidden method changed in Android 10: before that it is
+     * {@code getBuiltInDisplay(int)}, from Android 10 it is
+     * {@code getInternalDisplayToken()}. Ported from Genymobile/scrcpy.
+     *
+     * @return the display token, or null if it could not be resolved
+     */
+    public static IBinder getBuiltInDisplay() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 29) {
+                // call getBuiltInDisplay(0)
+                return (IBinder) CLASS.getMethod("getBuiltInDisplay", int.class).invoke(null, 0);
+            }
+            // call getInternalDisplayToken()
+            return (IBinder) CLASS.getMethod("getInternalDisplayToken").invoke(null);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Turn the built-in display power on or off. The video capture keeps
+     * running while the physical display is off, so mirroring continues
+     * with a dark screen. Ported from Genymobile/scrcpy.
+     *
+     * @return true if the call succeeded
+     */
+    public static boolean setDisplayPowerMode(IBinder displayToken, int mode) {
+        try {
+            CLASS.getMethod("setDisplayPowerMode", IBinder.class, int.class).invoke(null, displayToken, mode);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 }
