@@ -209,6 +209,40 @@ public class ScrcpyHost implements Scrcpy.ServiceCallbacks {
         scrcpy.sendKeyevent(keyCode);
     }
 
+    // Whether the remote (mirrored) device's display is currently off.
+    // Tracked here so the floating-window button can toggle it; the server
+    // turns the display back on when the session ends.
+    private boolean remoteScreenOff;
+
+    public boolean isRemoteScreenOff() {
+        return remoteScreenOff;
+    }
+
+    /**
+     * Turn the remote device's display on or off while mirroring continues.
+     * Sends the SET_DISPLAY_POWER command to the server.
+     */
+    public void setDisplayPower(boolean on) {
+        if (scrcpy == null) {
+            return;
+        }
+        try {
+            if (scrcpy.sendDisplayPower(on)) {
+                remoteScreenOff = !on;
+            }
+        } catch (IOException e) {
+            Log.e("Scrcpy", "setDisplayPower failed", e);
+        }
+    }
+
+    /**
+     * Flip the remote display power and return whether the display is now off.
+     */
+    public boolean toggleDisplayPower() {
+        setDisplayPower(remoteScreenOff);
+        return remoteScreenOff;
+    }
+
 
     @Override
     public void loadNewRotation() {
@@ -227,6 +261,7 @@ public class ScrcpyHost implements Scrcpy.ServiceCallbacks {
     }
 
     public void destroy() {
+        remoteScreenOff = false;
         if (serviceBound) {
             scrcpy.StopService();
             context.unbindService(serviceConnection);
